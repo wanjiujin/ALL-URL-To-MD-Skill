@@ -1,0 +1,9 @@
+{
+  "name": "extension",
+  "version": "1.0.0",
+  "description": "Chrome extension source",
+  "scripts": {
+    "build": "echo 'Extension ready for loading'"
+  },
+  "dependencies": {}
+}
