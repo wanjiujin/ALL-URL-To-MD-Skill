@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:;">
+  <title>网页转PDF助手</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <!-- 侧边栏 -->
+    <aside class="sidebar">
+      <div class="logo">
+        <div class="logo-icon">📄</div>
+        <h1>网页转PDF</h1>
+      </div>
+
+      <nav class="nav">
+        <a href="#" class="nav-item active" data-tab="convert">
+          <span class="icon">🔄</span>
+          <span>转换</span>
+        </a>
+        <a href="#" class="nav-item" data-tab="history">
+          <span class="icon">📁</span>
+          <span>历史记录</span>
+        </a>
+        <a href="#" class="nav-item" data-tab="settings">
+          <span class="icon">⚙️</span>
+          <span>设置</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="openOutputBtn" class="btn btn-outline">
+          <span>📂</span> 打开输出目录
+        </button>
+      </div>
+    </aside>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+      <!-- 转换页面 -->
+      <section id="convertTab" class="tab active">
+        <div class="page-header">
+          <h2>网页转换</h2>
+          <p>输入网页链接，支持批量转换</p>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>URL列表</h3>
+            <div class="card-actions">
+              <button id="pasteBtn" class="btn btn-small">📋 从剪贴板粘贴</button>
+              <button id="clearBtn" class="btn btn-small btn-danger">🗑️ 清空</button>
+            </div>
+          </div>
+
+          <div class="url-input-wrapper">
+            <textarea id="urlInput" placeholder="输入URL，每行一个&#10;&#10;支持：&#10;• 任意网页链接&#10;• 微信公众号文章&#10;• 知乎文章等"></textarea>
+            <div class="url-count">共 <span id="urlCount">0</span> 个链接</div>
+          </div>
+
+          <div class="url-preview" id="urlPreview"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>转换选项</h3>
+          </div>
+
+          <div class="options-grid">
+            <div class="option-group">
+              <label>输出格式</label>
+              <div class="radio-group">
+                <label class="radio-label">
+                  <input type="radio" name="format" value="pdf" checked>
+                  <span>PDF</span>
+                </label>
+                <label class="radio-label">
+                  <input type="radio" name="format" value="md">
+                  <span>Markdown</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="option-group">
+              <label>转换选项</label>
+              <div class="checkbox-group">
+                <label class="checkbox-label">
+                  <input type="checkbox" id="waitForImages" checked>
+                  <span>等待图片加载</span>
+                </label>
+                <label class="checkbox-label">
+                  <input type="checkbox" id="wechatMode" checked>
+                  <span>微信模式（自动检测）</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="action-bar">
+            <button id="convertBtn" class="btn btn-primary btn-large">
+              🚀 开始转换
+            </button>
+          </div>
+        </div>
+
+        <!-- 进度区域 -->
+        <div class="card" id="progressCard" style="display: none;">
+          <div class="card-header">
+            <h3>转换进度</h3>
+            <span id="progressText">0 / 0</span>
+          </div>
+
+          <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+
+          <div class="task-list" id="taskList"></div>
+        </div>
+      </section>
+
+      <!-- 历史记录页面 -->
+      <section id="historyTab" class="tab">
+        <div class="page-header">
+          <h2>历史记录</h2>
+          <p>已转换的文件列表</p>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>文件列表</h3>
+            <button id="refreshFilesBtn" class="btn btn-small">🔄 刷新</button>
+          </div>
+
+          <div class="file-list" id="fileList">
+            <div class="empty-state">
+              <p>暂无转换记录</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 设置页面 -->
+      <section id="settingsTab" class="tab">
+        <div class="page-header">
+          <h2>设置</h2>
+          <p>配置应用选项</p>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>基本设置</h3>
+          </div>
+
+          <div class="settings-form">
+            <div class="form-group">
+              <label>输出目录</label>
+              <div class="input-with-button">
+                <input type="text" id="outputDirInput" readonly>
+                <button id="selectDirBtn" class="btn btn-small">浏览...</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>并发数量</label>
+              <select id="concurrentSelect">
+                <option value="1">1（最慢）</option>
+                <option value="2" selected>2（推荐）</option>
+                <option value="3">3</option>
+                <option value="5">5（最快）</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>默认选项</label>
+              <div class="checkbox-group">
+                <label class="checkbox-label">
+                  <input type="checkbox" id="defaultWaitImages" checked>
+                  <span>默认等待图片加载</span>
+                </label>
+                <label class="checkbox-label">
+                  <input type="checkbox" id="defaultWechatMode" checked>
+                  <span>默认启用微信模式</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button id="saveSettingsBtn" class="btn btn-primary">💾 保存设置</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast提示 -->
+  <div class="toast" id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
